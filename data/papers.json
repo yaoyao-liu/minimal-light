@@ -1,0 +1,196 @@
+[
+  {
+    "slug": "lifted-blp-vla-steering",
+    "title": "Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies",
+    "authors": [
+      {
+        "name": "Jongchan Park",
+        "me": true
+      }
+    ],
+    "venue": "Preprint",
+    "venue_short": "Preprint",
+    "year": 2026,
+    "type": "preprint",
+    "tags": [
+      "VLA",
+      "Critics",
+      "Action chunks"
+    ],
+    "links": {
+      "Paper": "https://arxiv.org/abs/2611.39337"
+    },
+    "thumb": "assets/img/paper-thumbnail/CAL-LBLP.png",
+    "tldr": "",
+    "abstract": ""
+  },
+  {
+    "slug": "augmented-lagrangian-lblp",
+    "title": "An Augmented Lagrangian Approach to Lifted Bellman Linear Programming",
+    "authors": [
+      {
+        "name": "Jongchan Park",
+        "me": true
+      },
+      {
+        "name": "Hyukjun Yang",
+        "equal": true
+      },
+      {
+        "name": "Narim Jeong",
+        "equal": true
+      },
+      {
+        "name": "Donghwan Lee"
+      }
+    ],
+    "venue": "Preprint",
+    "venue_short": "Preprint",
+    "year": 2026,
+    "type": "preprint",
+    "tags": [
+      "Offline RL",
+      "Linear programming"
+    ],
+    "links": {
+      "Paper": "https://arxiv.org/abs/2611.14183"
+    },
+    "thumb": "assets/media/augmented-lagrangian-lblp-poster.jpg",
+    "video": "assets/media/augmented-lagrangian-lblp.mp4",
+    "tldr": "",
+    "abstract": ""
+  },
+  {
+    "slug": "lifted-blp-offline-rl",
+    "title": "Lifted Bellman Linear Programming for Offline Reinforcement Learning",
+    "authors": [
+      {
+        "name": "Hyukjun Yang"
+      },
+      {
+        "name": "Jongchan Park",
+        "me": true,
+        "equal": true
+      },
+      {
+        "name": "Narim Jeong",
+        "equal": true
+      },
+      {
+        "name": "Donghwan Lee"
+      }
+    ],
+    "venue": "Preprint",
+    "venue_short": "Preprint",
+    "year": 2026,
+    "type": "preprint",
+    "tags": [
+      "Offline RL",
+      "Linear programming"
+    ],
+    "links": {
+      "Paper": "https://arxiv.org/abs/2609.24489",
+      "Code": "https://github.com/jundol32/QP-ALP"
+    },
+    "tldr": "",
+    "abstract": ""
+  },
+  {
+    "slug": "adaptive-batch-scaling",
+    "title": "Scalable Reinforcement Learning via Adaptive Batch Scaling",
+    "authors": [
+      {
+        "name": "Jongchan Park",
+        "me": true
+      }
+    ],
+    "venue": "International Conference on Machine Learning (ICML)",
+    "venue_short": "ICML",
+    "year": 2026,
+    "type": "conference",
+    "tags": [
+      "Scalable RL"
+    ],
+    "links": {
+      "Paper": "https://arxiv.org/abs/2605.21557",
+      "Code": "https://github.com/daisophila/ABS"
+    },
+    "tldr": "",
+    "abstract": ""
+  },
+  {
+    "slug": "psqn",
+    "title": "Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning",
+    "authors": [
+      {
+        "name": "Jongchan Park",
+        "me": true,
+        "equal": true
+      },
+      {
+        "name": "Mingyu Park",
+        "equal": true
+      },
+      {
+        "name": "Donghwan Lee"
+      }
+    ],
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "venue_short": "NeurIPS",
+    "year": 2025,
+    "type": "conference",
+    "tags": [
+      "Offline RL",
+      "Pretraining"
+    ],
+    "links": {
+      "Paper": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/bd58c2ce8bcd01727ea3d060a6e297a5-Abstract-Conference.html",
+      "Code": "https://github.com/daisophila/PSQN"
+    },
+    "thumb": "assets/img/paper-thumbnail/NeurIPS2025.jpg",
+    "tldr": "",
+    "abstract": ""
+  },
+  {
+    "slug": "gpu-server-power-offline-rl",
+    "title": "Power consumption optimization of GPU server with offline reinforcement learning",
+    "authors": [
+      {
+        "name": "Heechan Chung"
+      },
+      {
+        "name": "Yeeun Im"
+      },
+      {
+        "name": "Jongchan Park",
+        "me": true
+      },
+      {
+        "name": "Taeho Lee"
+      },
+      {
+        "name": "Tae-Young Kim"
+      },
+      {
+        "name": "Hyungjun Kim"
+      },
+      {
+        "name": "Donghwan Lee"
+      }
+    ],
+    "venue": "IEEE Access",
+    "venue_short": "IEEE Access",
+    "year": 2025,
+    "type": "journal",
+    "tags": [
+      "Offline RL",
+      "Systems"
+    ],
+    "links": {
+      "Paper": "https://ieeexplore.ieee.org/abstract/document/11003853/"
+    },
+    "thumb": "assets/img/paper-thumbnail/IEEE2025.jpg",
+    "tldr": "",
+    "abstract": ""
+  }
+]

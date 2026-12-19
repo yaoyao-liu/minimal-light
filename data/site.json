@@ -1,0 +1,152 @@
+{
+  "name": "Jongchan Park",
+  "role": "AI Robotics Engineer",
+  "affiliation": "NAVER LABS",
+  "affiliation_url": "https://www.naverlabs.com/en",
+  "email": "daisophila@gmail.com",
+  "site_url": "https://daisophila.github.io",
+  "description": "Personal academic homepage of Jongchan Park, AI Robotics Engineer at NAVER LABS. Researching robot learning, reinforcement learning, and vision-language-action (VLA) models.",
+  "tagline": "I want to build robots that help people.",
+  "links": {
+    "scholar": "https://scholar.google.com/citations?user=8FNnm0gAAAAJ",
+    "github": "https://github.com/daisophila",
+    "linkedin": "https://www.linkedin.com/in/jongchan-park-215349337/",
+    "cv": "assets/files/CV_Jongchan_Park.pdf"
+  },
+  "about": [
+    "I am an AI Robotics Engineer at NAVER LABS, working on robot learning, reinforcement learning (RL), vision-language-action (VLA) models, and data flywheels.",
+    "Previously, I developed RL-based controllers validated on real vehicles at Hyundai Motor Company. At NAVER LABS, I now develop VLA models and critics for real-world robots within a data flywheel.",
+    "My long-term goal is to build assistive humanoid robots that support older adults and patients in delicate, long-horizon tasks."
+  ],
+  "research": [
+    {
+      "title": "Hierarchical VLAs and Agentic robotics",
+      "text": "Separating reasoning from control for agentic robots in complex, real-world situations."
+    },
+    {
+      "title": "Scaled critics",
+      "text": "Critics learned from multi-task, cross-embodiment data and distilled into VLAs."
+    },
+    {
+      "title": "Canonical state–action spaces",
+      "text": "A shared space to learn from every robot's data, for hierarchical VLAs and scaled critics."
+    },
+    {
+      "title": "Data flywheels",
+      "text": "Robots that keep improving from deployment, from successes and failures alike."
+    }
+  ],
+  "news": [
+    {
+      "date": "2026.12",
+      "html": "Released my sole-authored preprint, <a href=\"projects/lifted-blp-vla-steering/\"><em>Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies</em></a>, on arXiv."
+    },
+    {
+      "date": "2026.11",
+      "html": "Released our preprint, <a href=\"projects/augmented-lagrangian-lblp/\"><em>An Augmented Lagrangian Approach to Lifted Bellman Linear Programming</em></a>, on arXiv."
+    },
+    {
+      "date": "2026.09",
+      "html": "Released our preprint, <a href=\"projects/lifted-blp-offline-rl/\"><em>Lifted Bellman Linear Programming for Offline Reinforcement Learning</em></a>, on arXiv."
+    },
+    {
+      "date": "2026.08",
+      "html": "Joined <strong>NAVER LABS</strong> as an AI Robotics Engineer (formerly at Hyundai Motor Company)."
+    },
+    {
+      "date": "2026.07",
+      "html": "My sole-authored paper, <a href=\"projects/adaptive-batch-scaling/\"><em>Scalable Reinforcement Learning via Adaptive Batch Scaling</em></a>, was presented at <strong>ICML 2026</strong>!"
+    },
+    {
+      "date": "2025.12",
+      "html": "Our paper, <a href=\"projects/psqn/\"><em>Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning</em></a>, was presented at <strong>NeurIPS 2025</strong>!"
+    }
+  ],
+  "experience": [
+    {
+      "org": "NAVER LABS",
+      "url": "https://www.naverlabs.com/en",
+      "title": "AI Robotics Engineer",
+      "unit": "Robot Data Platform Team",
+      "period": "Aug 2026 – Present"
+    },
+    {
+      "org": "Hyundai Motor Company",
+      "url": "https://www.hyundaimotorgroup.com/en/main/mainRecommend",
+      "title": "Research Engineer",
+      "unit": "Vehicle Control Technology Development Team 2",
+      "period": "Jan 2025 – Aug 2026"
+    }
+  ],
+  "education": [
+    {
+      "org": "Korea Advanced Institute of Science and Technology (KAIST)",
+      "title": "M.S. in Electrical Engineering",
+      "period": "Aug 2023 – Feb 2025",
+      "notes": [
+        "Distinction: graduated one semester early"
+      ]
+    },
+    {
+      "org": "Kookmin University (KMU)",
+      "title": "B.S. in Mechanical Engineering, Minor in Electronics & Information System Engineering",
+      "period": "Mar 2018 – Feb 2023",
+      "notes": [
+        "Distinction: ranked 1st in the department; graduated one semester early",
+        "Leave of absence for mandatory military service (Jul 2019 – Feb 2021)"
+      ]
+    }
+  ],
+  "honors": [
+    {
+      "year": "2026",
+      "title": "ICML Gold Reviewer Award"
+    },
+    {
+      "year": "2025",
+      "title": "Hyundai Icon Award"
+    },
+    {
+      "year": "2024",
+      "title": "Hyundai Motor Company Research Scholarship"
+    },
+    {
+      "year": "2023",
+      "title": "Valedictorian (Highest Academic Honors)"
+    },
+    {
+      "year": "2021 – 2022",
+      "title": "Academic Excellence Scholarship"
+    },
+    {
+      "year": "2018 – 2019",
+      "title": "Academic Excellence Scholarship"
+    }
+  ],
+  "services": [
+    {
+      "label": "Reviewer",
+      "items": [
+        "ICML 2026 (Main Conference)"
+      ]
+    },
+    {
+      "label": "Teaching",
+      "items": [
+        "Teaching Assistant, KAIST EE619: Mathematical Foundations of Reinforcement Learning (2024)"
+      ]
+    },
+    {
+      "label": "Leadership",
+      "items": [
+        "Lab Representative, Reinforced Decision Intelligence Lab, KAIST (2024)"
+      ]
+    },
+    {
+      "label": "Community",
+      "items": [
+        "Volunteer Football Coach, Saturday Class for People with Disabilities (2026 – Present)"
+      ]
+    }
+  ]
+}
