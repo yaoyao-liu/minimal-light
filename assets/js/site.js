@@ -56,6 +56,17 @@
     more.textContent = collapsed ? 'Show all news' : 'Show less';
   });
 
+
+  /* ---- play demo videos only while visible ---- */
+  const vids = document.querySelectorAll('video[data-inview]');
+  if (vids.length && 'IntersectionObserver' in window && !reduced) {
+    const vio = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    }), { threshold: .4 });
+    vids.forEach(v => vio.observe(v));
+  }
+
   /* ---- bibtex copy ---- */
   const copy = document.querySelector('.bib button');
   if (copy) copy.addEventListener('click', async () => {

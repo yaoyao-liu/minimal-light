@@ -2,9 +2,8 @@
   {
     "slug": "one-vla-many-robots",
     "title": "One VLA for many robots",
-    "text": "The VLA decides what to do; a per-robot controller decides how to move. Built on a canonical state–action space shared across robots.",
-    "tags": ["Humanoid", "Single arm", "Mobile manipulator", "Humanoid upper body"],
-    "video": "",
-    "poster": ""
+    "text": "The VLA decides what to do; a per-robot controller decides how to move. Built on a canonical state–action space shared across robots, demonstrated in HumanoidArena, LIBERO-10, and RoboCasa365.",
+    "video": "assets/media/HVLA_PoC.mp4",
+    "poster": "assets/media/HVLA_PoC-poster.jpg"
   }
 ]

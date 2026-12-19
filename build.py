@@ -101,6 +101,18 @@ def thumb(p, base, bare=False):
     return inner if bare else f'<div class="thumb">{inner}</div>'
 
 
+def big_media(p):
+    """Large media revealed when a publication card is hovered (desktop only)."""
+    if p.get("video"):
+        inner = (f'<video class="big" data-inview muted loop playsinline preload="none" poster="{e(p["thumb"])}" '
+                 f'aria-label="Teaser animation for {e(p["title"])}"><source src="{e(p["video"])}" type="video/mp4"></video>')
+    elif p.get("thumb"):
+        inner = f'<img class="big" src="{e(p["thumb"])}" alt="" loading="lazy">'
+    else:
+        return ""
+    return f'<div class="more"><div class="more-in">{inner}</div></div>'
+
+
 def plinks(p):
     out = []
     for k, v in p["links"].items():
@@ -130,17 +142,22 @@ def build_home():
         f'<div class="card reveal"><h3>{e(c["title"])}</h3><p>{e(c["text"])}</p></div>' for c in site["research"])
     works = []
     for w in work:
+        ttl = e(w["title"])
+        post = f' poster="{e(w["poster"])}"' if w.get("poster") else ""
         if w.get("video"):
-            media = (f'<div class="work-media"><video autoplay muted loop playsinline preload="metadata"'
-                     + (f' poster="{e(w["poster"])}"' if w.get("poster") else "")
-                     + f' aria-label="{e(w["title"])}"><source src="{e(w["video"])}" type="video/mp4"></video></div>')
+            big = (f'<div class="work-media"><video data-inview muted loop playsinline controls preload="none"{post}'
+                   f' aria-label="{ttl}"><source src="{e(w["video"])}" type="video/mp4"></video></div>')
         elif w.get("poster"):
-            media = f'<div class="work-media"><img src="{e(w["poster"])}" alt="{e(w["title"])}" loading="lazy"></div>'
+            big = f'<div class="work-media"><img src="{e(w["poster"])}" alt="{ttl}" loading="lazy"></div>'
         else:
-            media = f'<div class="work-media ph" aria-hidden="true"><span>{e(w["title"])}</span></div>'
-        tags = "".join(f'<span class="badge">{e(t)}</span>' for t in w.get("tags", []))
-        works.append(f'<article class="work reveal">{media}<div class="work-body"><h3>{e(w["title"])}</h3>'
-                     f'<p>{e(w["text"])}</p><div class="tagrow">{tags}</div></div></article>')
+            big = ""
+        if w.get("poster"):
+            small = f'<div class="work-media work-thumb"><img src="{e(w["poster"])}" alt="" loading="lazy"></div>'
+        else:
+            small = f'<div class="work-media work-thumb ph" aria-hidden="true"><span>{ttl}</span></div>'
+        more = f'<div class="work-more"><div class="more-in">{big}</div></div>' if big else ""
+        works.append(f'<article class="work reveal{"" if big else " no-more"}">{small}<div class="work-body"><h3>{ttl}</h3>'
+                     f'<p>{e(w["text"])}</p></div>{more}</article>')
     news = "".join(f'<li><time>{e(n["date"])}</time>{n["html"]}</li>' for n in site["news"])
 
     types = sorted({p["type"] for p in papers})
@@ -151,14 +168,14 @@ def build_home():
     pubs = []
     for p in papers:
         eq = '<div class="authors" style="margin:-4px 0 8px;font-size:.8rem">* equal contribution</div>' if has_equal(p) else ""
-        pubs.append(f"""<article class="pub reveal" data-type="{e(p['type'])}">
+        pubs.append(f"""<article class="pub reveal{"" if p.get("thumb") else " no-big"}" data-type="{e(p['type'])}">
   <a href="projects/{e(p['slug'])}/" aria-label="Project page: {e(p['title'])}" tabindex="-1">{thumb(p, '')}</a>
   <div>
     <h3><a href="projects/{e(p['slug'])}/">{e(p['title'])}</a></h3>
     <div class="authors">{authors_html(p)}</div>{eq}
     <div class="venue">{venue_line(p)}</div>
     <div class="plinks"><a class="chip" href="projects/{e(p['slug'])}/">Project page →</a>{plinks(p)}</div>
-  </div>
+  </div>{big_media(p)}
 </article>""")
 
     exp = "".join(
