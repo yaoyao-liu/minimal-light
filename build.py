@@ -257,8 +257,6 @@ def bibtex(p):
 
 def build_project(i, p):
     base = "../../"
-    prev_p = papers[i - 1] if i > 0 else None
-    next_p = papers[i + 1] if i < len(papers) - 1 else None
     eq = '<p class="note">* equal contribution</p>' if has_equal(p) else ""
     media = ""
     if p.get("video") or p.get("thumb"):
@@ -266,11 +264,6 @@ def build_project(i, p):
     tldr = f'<div class="callout"><b>TL;DR</b>{e(p["tldr"])}</div>' if p.get("tldr") else ""
     abstract = f"<h2>Abstract</h2><p>{e(p['abstract'])}</p>" if p.get("abstract") else ""
     tags = "".join(f'<span class="badge">{e(t)}</span> ' for t in p.get("tags", []))
-    pager = ""
-    if prev_p:
-        pager += f'<a class="prev" href="{base}projects/{e(prev_p["slug"])}/"><small>← Newer</small>{e(prev_p["title"])}</a>'
-    if next_p:
-        pager += f'<a class="next" href="{base}projects/{e(next_p["slug"])}/"><small>Older →</small>{e(next_p["title"])}</a>'
     desc = p["tldr"] or f"{p['title']} — {p['venue']}, {p['year']}. {site['name']}."
     return f"""{head(f"{p['title']} | {site['name']}", desc, base, f"projects/{p['slug']}/", p.get("thumb"))}
 <body>
@@ -291,7 +284,6 @@ def build_project(i, p):
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>{e(bibtex(p))}</pre></div>
 </div>
-<nav class="pager" aria-label="More papers">{pager}</nav>
 </main>
 {footer()}
 <script src="{base}assets/js/site.js" defer></script>
