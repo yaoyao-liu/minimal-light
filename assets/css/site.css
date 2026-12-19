@@ -95,7 +95,6 @@ section.block { padding: 84px 0 12px; }
 #about { padding-top: 44px; }
 .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 30px; }
 .sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); }
-.sec-head .num { font: 600 .85rem var(--mono); color: var(--accent); }
 .lead { font-size: 1.12rem; }
 
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0s); }
@@ -236,3 +235,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
   .work.no-more .work-more { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .more, .work-more, .pub, .work { transition: none; } }
+
+/* prose sections sit inset, aligned with the section title (cards stay full width) */
+#about .lead, #news .news, #news .more-btn { margin-left: var(--indent, 24px); }
+#about .lead, #news .news { margin-right: var(--indent, 24px); }
+#about .lead p, #news .news li { text-align: justify; text-justify: inter-word; hyphens: auto; }
+#experience .two-col { max-width: none; }
+#experience .tl, #experience .honors, #experience .svc { padding-left: var(--indent2, 24px); padding-right: var(--indent2, 24px); }
+@media (max-width: 720px) { :root { --indent: 0px; --indent2: 14px; } }

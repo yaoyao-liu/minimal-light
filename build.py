@@ -205,24 +205,24 @@ def build_home():
 </section>
 
 <div class="wrap">
-<section class="block" id="about"><div class="sec-head reveal"><span class="num">01</span><h2>About Me</h2></div>
+<section class="block" id="about"><div class="sec-head reveal"><h2>About Me</h2></div>
 <div class="lead reveal">{about}</div></section>
 
-<section class="block" id="research"><div class="sec-head reveal"><span class="num">02</span><h2>Research Interests</h2></div>
+<section class="block" id="research"><div class="sec-head reveal"><h2>Research Interests</h2></div>
 <div class="cards">{cards}</div></section>
 
-<section class="block" id="news"><div class="sec-head reveal"><span class="num">03</span><h2>News</h2></div>
+<section class="block" id="news"><div class="sec-head reveal"><h2>News</h2></div>
 <ul class="news collapsed reveal">{news}</ul>
 <button class="chip more-btn" type="button">Show all news</button></section>
 
-<section class="block" id="work"><div class="sec-head reveal"><span class="num">04</span><h2>Selected Work</h2></div>
+<section class="block" id="work"><div class="sec-head reveal"><h2>Selected Work</h2></div>
 <div class="works">{"".join(works)}</div></section>
 
-<section class="block" id="publications"><div class="sec-head reveal"><span class="num">05</span><h2>Publications</h2></div>
+<section class="block" id="publications"><div class="sec-head reveal"><h2>Publications</h2></div>
 <div class="filters reveal" role="group" aria-label="Filter publications">{filters}</div>
 <div class="pubs">{"".join(pubs)}</div></section>
 
-<section class="block" id="experience"><div class="sec-head reveal"><span class="num">06</span><h2>Experience &amp; Education</h2></div>
+<section class="block" id="experience"><div class="sec-head reveal"><h2>Experience &amp; Education</h2></div>
 <div class="two-col">
   <div><h3 class="sub-h">Work</h3><ul class="tl">{exp}</ul><h3 class="sub-h">Education</h3><ul class="tl">{edu}</ul></div>
   <div><h3 class="sub-h">Honors &amp; Awards</h3><ul class="honors">{honors}</ul>
