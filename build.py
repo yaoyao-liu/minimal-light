@@ -5,6 +5,7 @@ Usage:  python3 build.py
 No dependencies. Edit data/site.json or data/papers.json, run this, commit the output.
 """
 import json
+import re
 import shutil
 from html import escape as e
 from pathlib import Path
@@ -255,16 +256,66 @@ def bibtex(p):
             f"{body}\n  year      = {{{p['year']}}},\n}}")
 
 
+def load_content(slug):
+    f = ROOT / "data" / "content" / f"{slug}.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+
+
+def _fig(b, base):
+    cap = f'<figcaption>{b["caption"]}</figcaption>' if b.get("caption") else ""
+    cls = "fig narrow" if b.get("size") == "narrow" else "fig"
+    return (f'<figure class="{cls}"><div class="fig-img"><img src="{base}{e(b["src"])}" alt="{e(b.get("alt", ""))}" loading="lazy"></div>{cap}</figure>')
+
+
+def render_block(b, base):
+    t = b["type"]
+    if t == "p":
+        return f'<p>{b["html"]}</p>'
+    if t == "bullets":
+        return "<ul>" + "".join(f"<li>{i}</li>" for i in b["items"]) + "</ul>"
+    if t == "h3":
+        return f'<h3>{e(b["text"])}</h3>'
+    if t == "callout":
+        return f'<div class="callout inline">{b["html"]}</div>'
+    if t == "figure":
+        return _fig(b, base)
+    if t == "figures":
+        items = b["items"]
+        return f'<div class="figs n{len(items)}">' + "".join(_fig(i, base) for i in items) + "</div>"
+    if t == "table":
+        hl = set(b.get("highlight_rows", []))
+        head = "".join(f"<th>{c}</th>" for c in b["columns"])
+        rows = "".join(
+            f'<tr{" class=hl" if i in hl else ""}>' + "".join(f"<td>{c}</td>" for c in r) + "</tr>"
+            for i, r in enumerate(b["rows"]))
+        cap = f'<figcaption>{b["caption"]}</figcaption>' if b.get("caption") else ""
+        note = f'<div class="tnote">{b["note"]}</div>' if b.get("note") else ""
+        return f'<figure class="tbl"><div class="tscroll"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>{note}{cap}</figure>'
+    raise ValueError(f"unknown block type {t}")
+
+
+def render_sections(content, base):
+    out = []
+    for sec in content.get("sections", []):
+        blocks = "\n".join(render_block(b, base) for b in sec["blocks"])
+        out.append(f'<section class="psec"><h2>{e(sec["title"])}</h2>\n{blocks}\n</section>')
+    return "\n".join(out)
+
+
 def build_project(i, p):
     base = "../../"
     eq = '<p class="note">* equal contribution</p>' if has_equal(p) else ""
     media = ""
     if p.get("video") or p.get("thumb"):
         media = f'<div class="media">{thumb(p, base, bare=True)}</div>'
-    tldr = f'<div class="callout"><b>TL;DR</b>{e(p["tldr"])}</div>' if p.get("tldr") else ""
+    content = load_content(p["slug"]) or {}
+    tl = content.get("tldr") or p.get("tldr") or ""
+    p = {**p, "tldr": tl}
+    tldr = f'<div class="callout"><b>TL;DR</b>{tl}</div>' if tl else ""
+    sections = render_sections(content, base) if content else ""
     abstract = f"<h2>Abstract</h2><p>{e(p['abstract'])}</p>" if p.get("abstract") else ""
     tags = "".join(f'<span class="badge">{e(t)}</span> ' for t in p.get("tags", []))
-    desc = p["tldr"] or f"{p['title']} — {p['venue']}, {p['year']}. {site['name']}."
+    desc = re.sub(r"<[^>]+>", "", p["tldr"]) or f"{p['title']} — {p['venue']}, {p['year']}. {site['name']}."
     return f"""{head(f"{p['title']} | {site['name']}", desc, base, f"projects/{p['slug']}/", p.get("thumb"))}
 <body>
 {nav(base, False)}
@@ -280,6 +331,7 @@ def build_project(i, p):
 <div class="proj-body">
   {tldr}
   {abstract}
+  {sections}
   <h2>Topics</h2><p>{tags}</p>
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>{e(bibtex(p))}</pre></div>

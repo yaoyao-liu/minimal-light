@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>An Augmented Lagrangian Approach to Lifted Bellman Linear Programming | Jongchan Park</title>
-<meta name="description" content="An Augmented Lagrangian Approach to Lifted Bellman Linear Programming — Preprint, 2026. Jongchan Park.">
+<meta name="description" content="Solving the lifted Bellman LP with learned Lagrange multipliers instead of fixed hinge weights gives a single-critic, target-free offline RL method that scales to long horizons and large batches.">
 <link rel="canonical" href="https://daisophila.github.io/projects/augmented-lagrangian-lblp/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="An Augmented Lagrangian Approach to Lifted Bellman Linear Programming | Jongchan Park">
-<meta property="og:description" content="An Augmented Lagrangian Approach to Lifted Bellman Linear Programming — Preprint, 2026. Jongchan Park.">
+<meta property="og:description" content="Solving the lifted Bellman LP with learned Lagrange multipliers instead of fixed hinge weights gives a single-critic, target-free offline RL method that scales to long horizons and large batches.">
 <meta property="og:url" content="https://daisophila.github.io/projects/augmented-lagrangian-lblp/">
 <meta property="og:image" content="https://daisophila.github.io/assets/media/augmented-lagrangian-lblp-poster.jpg">
 <meta name="twitter:card" content="summary">
@@ -34,8 +34,29 @@
 </div>
 <div class="media"><video autoplay muted loop playsinline preload="metadata" poster="../../assets/media/augmented-lagrangian-lblp-poster.jpg" aria-label="Teaser animation for An Augmented Lagrangian Approach to Lifted Bellman Linear Programming"><source src="../../assets/media/augmented-lagrangian-lblp.mp4" type="video/mp4"></video></div>
 <div class="proj-body">
+  <div class="callout"><b>TL;DR</b>Solving the lifted Bellman LP with learned Lagrange multipliers instead of fixed hinge weights gives a single-critic, target-free offline RL method that scales to long horizons and large batches.</div>
   
-  
+  <section class="psec"><h2>Problem</h2>
+<p>Lifted Bellman Linear Programming (LBLP) characterizes in-sample optimal <i>Q</i>, <i>V</i> as a linear program over dataset transitions: no bootstrapped regression target, no target network. Its neural solver ALBUM relaxes the constraints into hinge penalties with fixed coefficients.</p>
+<p>Those coefficients must exceed problem-dependent dual thresholds that are unknown in advance. A hinge also pushes every violated row equally, so a few large violations, e.g. K-step rows at the goal, stay unresolved.</p>
+</section>
+<section class="psec"><h2>Key idea</h2>
+<p>Solve the same LP with the <b>method of multipliers</b> (augmented Lagrangian). Each constraint family gets a multiplier µ learned by dual ascent, µ ← [µ + ρ<i>y</i>]<sub>+</sub>, and one penalty ρ is the only coefficient.</p>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/augmented-lagrangian-lblp/row_weight.png" alt="Gradient weight per row versus violation: hinge is a constant step, augmented Lagrangian grows linearly" loading="lazy"></div><figcaption>A violated row's gradient weight grows with its violation, [µ + ρ<i>y</i>]<sub>+</sub>, instead of a fixed λ. (Illustration of Eqs. 2–4 of the paper, µ = 1, λ = 2.5)</figcaption></figure>
+<ul><li>Convex case: fixed points are the KKT pairs of LBLP for every ρ &gt; 0.</li><li>The critic never queries the policy, so Gaussian, flow and best-of-<i>N</i> actors share one critic.</li><li>Gaussian actor: DDPG+BC with the Q-term normalized by |<i>Q</i> − <i>V</i>| (advantage), not |<i>Q</i>|.</li></ul>
+</section>
+<section class="psec"><h2>Results</h2>
+<h3>Main benchmark</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/augmented-lagrangian-lblp/main_avg.png" alt="Average success on 50 OGBench tasks grouped by policy type" loading="lazy"></div><figcaption>Average success on the 50 state-based OGBench tasks with a single Q, V and no target network; one critic serves all three actors. (Table 1 of the paper)</figcaption></figure>
+<figure class="tbl"><div class="tscroll"><table><thead><tr><th>Environment</th><th>ALBUM (batch 256)</th><th>AL-LBLP (batch 256)</th><th>AL-LBLP (batch 4096)</th><th>LQL</th></tr></thead><tbody><tr><td>antmaze-giant</td><td>29.5</td><td>64.6</td><td><b>79.8</b></td><td>65.4</td></tr><tr><td>humanoidmaze-giant</td><td>1.2</td><td>71.0</td><td><b>81.5</b></td><td>75.7</td></tr></tbody></table></div><div class="tnote">higher is better; AL-LBLP uses 1M offline steps only</div><figcaption>Long-horizon navigation with K = 50, γ = 0.999 (five-task success %, 8 seeds; LQL uses 2M steps incl. ≥1M online). (Table 2 and Sec. 5.2.1 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/augmented-lagrangian-lblp/batch_size.png" alt="Success versus batch size: AL-LBLP stays high while FQL and FAC fall to zero" loading="lazy"></div><figcaption>Only the batch size grows: TD-based FQL and FAC collapse to ~0, AL-LBLP holds or improves up to 8192. (Table 9 of the paper)</figcaption></figure>
+<h3>Does it fix the problem?</h3>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/augmented-lagrangian-lblp/goal_violation.png" alt="K-step violation on goal-reaching windows: ALBUM hundreds, AL-LBLP near zero" loading="lazy"></div><figcaption>On windows that reach the goal, ALBUM leaves K-step violations in the hundreds; AL-LBLP keeps them tight. (Table 4 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/augmented-lagrangian-lblp/fig3.jpg" alt="Learned value maps on the giant mazes for ALBUM and AL-LBLP" loading="lazy"></div><figcaption>As a result, ALBUM's value stays at the floor over the whole maze, while AL-LBLP propagates value from the goal, farther with K = 50. (Fig. 3 of the paper)</figcaption></figure>
+<figure class="tbl"><div class="tscroll"><table><thead><tr><th>Variant</th><th>1M</th><th>3M</th><th>K-step violation</th></tr></thead><tbody><tr class=hl><td>AL-LBLP (ρ = 1)</td><td><b>47.6</b></td><td><b>58.0</b></td><td><b>0.71</b></td></tr><tr><td>− |A| normalization</td><td>46.3</td><td>51.7</td><td><b>0.71</b></td></tr><tr><td>− learned multipliers</td><td>42.1</td><td>45.3</td><td>0.98</td></tr><tr><td>− quadratic term (hinge)</td><td>30.0</td><td>26.7</td><td>5.50</td></tr><tr><td>ALBUM</td><td>43.0</td><td>44.9</td><td>5.17</td></tr></tbody></table></div><div class="tnote">success %; violation = E[y | y &gt; 0] of K-step rows</div><figcaption>From AL-LBLP to ALBUM, one component at a time (10 default tasks, 3 seeds). (Table 5 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/augmented-lagrangian-lblp/fig1ab.png" alt="Offline-to-online curves and training to 3M steps for different penalty values" loading="lazy"></div><figcaption>(a) All three actors improve online on the same critic. (b) ρ trades early speed (0.1) against long-run stability (0.5, 1). (Fig. 1 of the paper)</figcaption></figure>
+<div class="callout inline">Learned multipliers keep the goal-side K-step constraints tight, which is what carries value across 4000-step mazes.</div>
+</section>
   <h2>Topics</h2><p><span class="badge">Offline RL</span> <span class="badge">Linear programming</span> </p>
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>@article{park2026augmented,

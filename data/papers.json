@@ -93,7 +93,8 @@
       "Code": "https://github.com/jundol32/QP-ALP"
     },
     "tldr": "",
-    "abstract": ""
+    "abstract": "",
+    "thumb": "assets/img/paper-thumbnail/LBLP-OfflineRL.png"
   },
   {
     "slug": "adaptive-batch-scaling",
@@ -116,7 +117,8 @@
       "Code": "https://github.com/daisophila/ABS"
     },
     "tldr": "",
-    "abstract": ""
+    "abstract": "",
+    "thumb": "assets/img/paper-thumbnail/ICML2026-ABS.png"
   },
   {
     "slug": "psqn",

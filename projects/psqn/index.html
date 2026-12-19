@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning | Jongchan Park</title>
-<meta name="description" content="Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning — Advances in Neural Information Processing Systems (NeurIPS), 2025. Jongchan Park.">
+<meta name="description" content="Pretrain the Q-network&#x27;s backbone on next-state prediction, then train it with any offline RL objective: higher-rank features, lower Q-error, and full-data performance from ~10% of the data.">
 <link rel="canonical" href="https://daisophila.github.io/projects/psqn/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning | Jongchan Park">
-<meta property="og:description" content="Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning — Advances in Neural Information Processing Systems (NeurIPS), 2025. Jongchan Park.">
+<meta property="og:description" content="Pretrain the Q-network&#x27;s backbone on next-state prediction, then train it with any offline RL objective: higher-rank features, lower Q-error, and full-data performance from ~10% of the data.">
 <meta property="og:url" content="https://daisophila.github.io/projects/psqn/">
 <meta property="og:image" content="https://daisophila.github.io/assets/img/paper-thumbnail/NeurIPS2025.jpg">
 <meta name="twitter:card" content="summary">
@@ -34,8 +34,28 @@
 </div>
 <div class="media"><img src="../../assets/img/paper-thumbnail/NeurIPS2025.jpg" alt="Teaser figure for Pretraining a Shared Q-Network for Data-Efficient Offline Reinforcement Learning" loading="lazy"></div>
 <div class="proj-body">
+  <div class="callout"><b>TL;DR</b>Pretrain the Q-network's backbone on next-state prediction, then train it with any offline RL objective: higher-rank features, lower Q-error, and full-data performance from ~10% of the data.</div>
   
-  
+  <section class="psec"><h2>Problem</h2>
+<p>Offline RL needs large, diverse datasets, but collecting them is costly. With little data, the Q-network's features span a small space, so its value estimates drift from the true <i>Q</i><sup>π</sup>.</p>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/psqn/concept.png" alt="Projection of the true Q-function onto the feature column space" loading="lazy"></div><figcaption>TD learning can only reach Π<i>Q</i><sup>π</sup>, the projection onto the feature space C(<i>H</i><sub>φ</sub>); a richer feature space means a smaller error bound. (Fig. 2 of the paper)</figcaption></figure>
+</section>
+<section class="psec"><h2>Key idea</h2>
+<p>Split the Q-network into a shared backbone <i>h</i><sub>φ</sub>(<i>s</i>,<i>a</i>) and two linear heads. First pretrain the backbone with a transition head to predict <i>s</i>′; then attach a Q-value head and train with any offline RL loss.</p>
+<ul><li>Plug-and-play: no extra data, augmentation or model rollouts, and only a few lines on top of TD3+BC.</li><li>Under linear function approximation, pretrained features raise the rank of <i>H</i><sub>φ</sub>, which tightens the Q-error bound.</li></ul>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/rank.png" alt="Feature rank during training, TD3+BC vs ours" loading="lazy"></div><figcaption>With pretraining, the latent features keep a much higher rank throughout training (512 samples, max rank 256). (Fig. 3 of the paper)</figcaption></figure>
+</section>
+<section class="psec"><h2>Results</h2>
+<h3>Main benchmark</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/d4rl_avg.png" alt="D4RL average normalized score per algorithm, baseline vs ours" loading="lazy"></div><figcaption>D4RL locomotion, averaged over the 15 datasets in Table 2 (5 seeds). Every algorithm improves; AWAC's average gain is +140% by the paper's measure. (from Table 2 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/robomimic.png" alt="Robomimic Lift and Can success rates with and without pretraining" loading="lazy"></div><figcaption>Robomimic manipulation with mixed-quality data: pretraining improves 7 of 8 algorithm–task pairs. (Fig. 5 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/curves.png" alt="TD3+BC learning curves with and without pretraining" loading="lazy"></div><figcaption>After the short pretraining phase (red line), TD3+BC quickly overtakes the vanilla agent. (Fig. 4 of the paper)</figcaption></figure>
+<h3>Does it fix the problem?</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/proxy_qerr.png" alt="Proxy Q-error of TD3+BC vs ours on 10% of D4RL" loading="lazy"></div><figcaption>With only 10% of the data, the pretrained critic's error against a full-data critic is lower on all 9 D4RL datasets (Hopper medium-replay is a near-tie: 320.2 vs 320.0). (Table 1 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/data_eff.png" alt="D4RL scores of TD3+BC+ours on 1% to 100% of data vs TD3+BC on full data" loading="lazy"></div><figcaption>TD3+BC+Ours on 1–100% subsets vs vanilla TD3+BC on 100% (brown): 10% of the data is enough to match or beat it at every data quality. (Fig. 6 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/psqn/vs_others.png" alt="Comparison with MOPO, MOBILE and ACL on reduced D4RL data" loading="lazy"></div><figcaption>On reduced data, it also stays ahead of model-based (MOPO, MOBILE) and representation-learning (ACL) methods, most clearly at 1%. (Fig. 7 of the paper)</figcaption></figure>
+<div class="callout inline">With only <b>10%</b> of the data, the pretrained Q-network beats standard baselines trained on the full dataset.</div>
+</section>
   <h2>Topics</h2><p><span class="badge">Offline RL</span> <span class="badge">Pretraining</span> </p>
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>@inproceedings{park2025psqn,

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scalable Reinforcement Learning via Adaptive Batch Scaling | Jongchan Park</title>
-<meta name="description" content="Scalable Reinforcement Learning via Adaptive Batch Scaling — International Conference on Machine Learning (ICML), 2026. Jongchan Park.">
+<meta name="description" content="RL non-stationarity fades during training, so the batch should grow with it: scaling rollout length by policy stability makes larger networks and larger batches finally pay off in RL.">
 <link rel="canonical" href="https://daisophila.github.io/projects/adaptive-batch-scaling/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Scalable Reinforcement Learning via Adaptive Batch Scaling | Jongchan Park">
-<meta property="og:description" content="Scalable Reinforcement Learning via Adaptive Batch Scaling — International Conference on Machine Learning (ICML), 2026. Jongchan Park.">
+<meta property="og:description" content="RL non-stationarity fades during training, so the batch should grow with it: scaling rollout length by policy stability makes larger networks and larger batches finally pay off in RL.">
 <meta property="og:url" content="https://daisophila.github.io/projects/adaptive-batch-scaling/">
-<meta property="og:image" content="https://daisophila.github.io/assets/img/avatar.jpg">
+<meta property="og:image" content="https://daisophila.github.io/assets/img/paper-thumbnail/ICML2026-ABS.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../assets/img/Icon.png" type="image/png" media="(prefers-color-scheme: light)">
 <link rel="icon" href="../../assets/img/Icon-dark.png" type="image/png" media="(prefers-color-scheme: dark)">
@@ -32,10 +32,31 @@
   <div class="authors"><span class="me">Jongchan Park</span></div>
   <div class="plinks"><a class="chip" href="https://arxiv.org/abs/2605.21557" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg>Paper</a><a class="chip" href="https://github.com/daisophila/ABS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a></div>
 </div>
-
+<div class="media"><img src="../../assets/img/paper-thumbnail/ICML2026-ABS.png" alt="Teaser figure for Scalable Reinforcement Learning via Adaptive Batch Scaling" loading="lazy"></div>
 <div class="proj-body">
+  <div class="callout"><b>TL;DR</b>RL non-stationarity fades during training, so the batch should grow with it: scaling rollout length by policy stability makes larger networks and larger batches finally pay off in RL.</div>
   
-  
+  <section class="psec"><h2>Problem</h2>
+<p>Supervised learning scales with huge batches, but in RL larger batches usually stall or hurt, blamed on non-stationary data. Yet that non-stationarity is not constant: the policy changes wildly early on and barely moves later.</p>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/divergence-batch.png" alt="Behavioral divergence drops sharply early in training while gradient noise scale rises; ABS batch size grows from 2,048 to about 6,400" loading="lazy"></div><figcaption>Left: the fraction of changed greedy actions (blue) collapses early in training on Atari-10. Right: ABS grows the batch accordingly, more smoothly than GNS-based scheduling. (Fig. 1 of the paper)</figcaption></figure>
+</section>
+<section class="psec"><h2>Key idea</h2>
+<p><b>Behavioral Divergence</b> δ<sub>π</sub> = share of 2,048 recent states whose greedy action changed since the last check — forward passes only, no extra backward pass. <b>ABS</b> maps it to rollout length: volatile policy → short rollouts (plasticity), stable policy → long rollouts (low-variance gradients).</p>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/scaling-rule.png" alt="Rollout length decreases log-linearly from 64 to 16 as behavioral divergence rises from 5% to 95%" loading="lazy"></div><figcaption>Log-linear schedule with default thresholds [5%, 95%] and range L = 16→64 (128 envs ⇒ 2,048→8,192 samples), recomputed every K = 50 updates. (Eq. 4–5 of the paper)</figcaption></figure>
+<ul><li>Plugs into PQN by changing only rollout length; epochs scale with L to keep updates per sample fixed.</li><li>Same recipe works for PPO (KL instead of action mismatch) and replay-buffer BTR (batch range instead of rollout range).</li></ul>
+</section>
+<section class="psec"><h2>Results</h2>
+<h3>Main benchmark</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/atari57-gain.png" alt="Per-game log-scaled improvement of PQN+ABS over PQN on Atari-57; most bars positive" loading="lazy"></div><figcaption>Improvement of PQN+ABS over vanilla PQN on all 57 Atari games (log scale): gains on most games, losses on 7. (Fig. 2 of the paper)</figcaption></figure>
+<figure class="tbl"><div class="tscroll"><table><thead><tr><th>Game</th><th>PQN</th><th>Small</th><th>Large</th><th>GNS</th><th>ABS (ours)</th></tr></thead><tbody><tr><td>Amidar</td><td>0.32</td><td>0.42</td><td>0.38</td><td>0.37</td><td><b>0.43</b></td></tr><tr><td>BattleZone</td><td>0.80</td><td>0.76</td><td>0.68</td><td>0.78</td><td><b>0.85</b></td></tr><tr><td>Bowling</td><td>-0.13</td><td>-0.03</td><td><b>0.25</b></td><td>0.10</td><td>-0.08</td></tr><tr><td>DoubleDunk</td><td>-9.80</td><td>-1.94</td><td>-1.56</td><td>-12.98</td><td><b>-1.44</b></td></tr><tr><td>Frostbite</td><td>0.48</td><td><b>0.90</b></td><td>0.49</td><td>0.54</td><td>0.67</td></tr><tr><td>KungFuMaster</td><td>1.56</td><td><b>1.61</b></td><td>1.43</td><td>1.42</td><td>1.57</td></tr><tr><td>NameThisGame</td><td>1.92</td><td>1.95</td><td>2.04</td><td>1.75</td><td><b>2.05</b></td></tr><tr><td>Phoenix</td><td>0.66</td><td>0.70</td><td>0.69</td><td><b>0.75</b></td><td>0.71</td></tr><tr><td>Qbert</td><td>0.31</td><td>0.33</td><td>0.33</td><td><b>0.79</b></td><td>0.34</td></tr><tr><td>Riverraid</td><td>0.45</td><td>0.51</td><td>0.54</td><td>0.49</td><td><b>0.64</b></td></tr></tbody></table></div><div class="tnote">Higher is better; bold = best per game as marked in the paper.</div><figcaption>Atari-10, IQM human-normalized score (mean of 3 seeds). Fixed small (2,048), default (4,096) and large (8,192) batches vs. GNS scheduling and ABS. (Table 1 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/atari10-curves.png" alt="Learning curves on ten Atari games for PQN, GNS and ABS" loading="lazy"></div><figcaption>Learning curves on Atari-10: ABS (red) vs. PQN (blue) and GNS (grey). (Fig. 3 of the paper)</figcaption></figure>
+<h3>Does it fix the problem?</h3>
+<p>If non-stationarity is what blocks large batches, then bigger models should finally profit from bigger batches under ABS. They do: a large <i>fixed</i> batch hurts PQN-L/XL, while ABS reaching the same 16,384 samples helps.</p>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/scaling-gain.png" alt="Mean improvement of ABS over each same-size baseline grows from about 24% for PQN to 192% for PQN-XL" loading="lazy"></div><figcaption>Mean improvement of ABS over the same-size baseline on Atari-10. With the widest batch range, the gain rises from +24% (PQN) to +192% (PQN-XL). (Fig. 4 of the paper, redrawn)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/scaled-nets-table.png" alt="Table comparing PQN-L and PQN-XL with default batch, large fixed batch and ABS" loading="lazy"></div><figcaption>Same 16,384-sample ceiling, opposite outcomes: fixed large batch vs. ABS (2,048→16,384) on PQN-L and PQN-XL. (Table 2 of the paper)</figcaption></figure>
+<div class="callout inline">Early vs. late (appendix Table 4): ABS scores higher in the first 10% of training in 7/10 games and has lower late-stage variance in 6/10.</div>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/adaptive-batch-scaling/mujoco-ppo.png" alt="PPO vs PPO+ABS learning curves on Walker2d, Hopper, HalfCheetah, Humanoid" loading="lazy"></div><figcaption>Beyond PQN: PPO+ABS on MuJoCo, using KL divergence as the stability signal. (Fig. 6 of the paper)</figcaption></figure>
+</section>
   <h2>Topics</h2><p><span class="badge">Scalable RL</span> </p>
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>@inproceedings{park2026adaptive,

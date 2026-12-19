@@ -1,0 +1,43 @@
+{
+  "tldr": "RL non-stationarity fades during training, so the batch should grow with it: scaling rollout length by policy stability makes larger networks and larger batches finally pay off in RL.",
+  "sections": [
+    {"title": "Problem", "blocks": [
+      {"type": "p", "html": "Supervised learning scales with huge batches, but in RL larger batches usually stall or hurt, blamed on non-stationary data. Yet that non-stationarity is not constant: the policy changes wildly early on and barely moves later."},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/divergence-batch.png", "alt": "Behavioral divergence drops sharply early in training while gradient noise scale rises; ABS batch size grows from 2,048 to about 6,400", "caption": "Left: the fraction of changed greedy actions (blue) collapses early in training on Atari-10. Right: ABS grows the batch accordingly, more smoothly than GNS-based scheduling. (Fig. 1 of the paper)"}
+    ]},
+    {"title": "Key idea", "blocks": [
+      {"type": "p", "html": "<b>Behavioral Divergence</b> δ<sub>π</sub> = share of 2,048 recent states whose greedy action changed since the last check — forward passes only, no extra backward pass. <b>ABS</b> maps it to rollout length: volatile policy → short rollouts (plasticity), stable policy → long rollouts (low-variance gradients)."},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/scaling-rule.png", "alt": "Rollout length decreases log-linearly from 64 to 16 as behavioral divergence rises from 5% to 95%", "caption": "Log-linear schedule with default thresholds [5%, 95%] and range L = 16→64 (128 envs ⇒ 2,048→8,192 samples), recomputed every K = 50 updates. (Eq. 4–5 of the paper)", "size": "narrow"},
+      {"type": "bullets", "items": [
+        "Plugs into PQN by changing only rollout length; epochs scale with L to keep updates per sample fixed.",
+        "Same recipe works for PPO (KL instead of action mismatch) and replay-buffer BTR (batch range instead of rollout range)."
+      ]}
+    ]},
+    {"title": "Results", "blocks": [
+      {"type": "h3", "text": "Main benchmark"},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/atari57-gain.png", "alt": "Per-game log-scaled improvement of PQN+ABS over PQN on Atari-57; most bars positive", "caption": "Improvement of PQN+ABS over vanilla PQN on all 57 Atari games (log scale): gains on most games, losses on 7. (Fig. 2 of the paper)"},
+      {"type": "table", "caption": "Atari-10, IQM human-normalized score (mean of 3 seeds). Fixed small (2,048), default (4,096) and large (8,192) batches vs. GNS scheduling and ABS. (Table 1 of the paper)",
+       "columns": ["Game", "PQN", "Small", "Large", "GNS", "ABS (ours)"],
+       "rows": [
+        ["Amidar", "0.32", "0.42", "0.38", "0.37", "<b>0.43</b>"],
+        ["BattleZone", "0.80", "0.76", "0.68", "0.78", "<b>0.85</b>"],
+        ["Bowling", "-0.13", "-0.03", "<b>0.25</b>", "0.10", "-0.08"],
+        ["DoubleDunk", "-9.80", "-1.94", "-1.56", "-12.98", "<b>-1.44</b>"],
+        ["Frostbite", "0.48", "<b>0.90</b>", "0.49", "0.54", "0.67"],
+        ["KungFuMaster", "1.56", "<b>1.61</b>", "1.43", "1.42", "1.57"],
+        ["NameThisGame", "1.92", "1.95", "2.04", "1.75", "<b>2.05</b>"],
+        ["Phoenix", "0.66", "0.70", "0.69", "<b>0.75</b>", "0.71"],
+        ["Qbert", "0.31", "0.33", "0.33", "<b>0.79</b>", "0.34"],
+        ["Riverraid", "0.45", "0.51", "0.54", "0.49", "<b>0.64</b>"]
+       ],
+       "note": "Higher is better; bold = best per game as marked in the paper."},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/atari10-curves.png", "alt": "Learning curves on ten Atari games for PQN, GNS and ABS", "caption": "Learning curves on Atari-10: ABS (red) vs. PQN (blue) and GNS (grey). (Fig. 3 of the paper)"},
+      {"type": "h3", "text": "Does it fix the problem?"},
+      {"type": "p", "html": "If non-stationarity is what blocks large batches, then bigger models should finally profit from bigger batches under ABS. They do: a large <i>fixed</i> batch hurts PQN-L/XL, while ABS reaching the same 16,384 samples helps."},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/scaling-gain.png", "alt": "Mean improvement of ABS over each same-size baseline grows from about 24% for PQN to 192% for PQN-XL", "caption": "Mean improvement of ABS over the same-size baseline on Atari-10. With the widest batch range, the gain rises from +24% (PQN) to +192% (PQN-XL). (Fig. 4 of the paper, redrawn)"},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/scaled-nets-table.png", "alt": "Table comparing PQN-L and PQN-XL with default batch, large fixed batch and ABS", "caption": "Same 16,384-sample ceiling, opposite outcomes: fixed large batch vs. ABS (2,048→16,384) on PQN-L and PQN-XL. (Table 2 of the paper)"},
+      {"type": "callout", "html": "Early vs. late (appendix Table 4): ABS scores higher in the first 10% of training in 7/10 games and has lower late-stage variance in 6/10."},
+      {"type": "figure", "src": "assets/img/projects/adaptive-batch-scaling/mujoco-ppo.png", "alt": "PPO vs PPO+ABS learning curves on Walker2d, Hopper, HalfCheetah, Humanoid", "caption": "Beyond PQN: PPO+ABS on MuJoCo, using KL divergence as the stability signal. (Fig. 6 of the paper)"}
+    ]}
+  ]
+}

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lifted Bellman Linear Programming for Offline Reinforcement Learning | Jongchan Park</title>
-<meta name="description" content="Lifted Bellman Linear Programming for Offline Reinforcement Learning — Preprint, 2026. Jongchan Park.">
+<meta name="description" content="Impose in-sample Bellman optimality on the critic as linear-program constraints instead of regression: no target network, a single critic, and K-step dataset returns as exact lower bounds.">
 <link rel="canonical" href="https://daisophila.github.io/projects/lifted-blp-offline-rl/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lifted Bellman Linear Programming for Offline Reinforcement Learning | Jongchan Park">
-<meta property="og:description" content="Lifted Bellman Linear Programming for Offline Reinforcement Learning — Preprint, 2026. Jongchan Park.">
+<meta property="og:description" content="Impose in-sample Bellman optimality on the critic as linear-program constraints instead of regression: no target network, a single critic, and K-step dataset returns as exact lower bounds.">
 <meta property="og:url" content="https://daisophila.github.io/projects/lifted-blp-offline-rl/">
-<meta property="og:image" content="https://daisophila.github.io/assets/img/avatar.jpg">
+<meta property="og:image" content="https://daisophila.github.io/assets/img/paper-thumbnail/LBLP-OfflineRL.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../assets/img/Icon.png" type="image/png" media="(prefers-color-scheme: light)">
 <link rel="icon" href="../../assets/img/Icon-dark.png" type="image/png" media="(prefers-color-scheme: dark)">
@@ -32,10 +32,29 @@
   <div class="authors">Hyukjun Yang, <span class="me">Jongchan Park*</span>, Narim Jeong*, Donghwan Lee</div><p class="note">* equal contribution</p>
   <div class="plinks"><a class="chip" href="https://arxiv.org/abs/2609.24489" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg>Paper</a><a class="chip" href="https://github.com/jundol32/QP-ALP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a></div>
 </div>
-
+<div class="media"><img src="../../assets/img/paper-thumbnail/LBLP-OfflineRL.png" alt="Teaser figure for Lifted Bellman Linear Programming for Offline Reinforcement Learning" loading="lazy"></div>
 <div class="proj-body">
+  <div class="callout"><b>TL;DR</b>Impose in-sample Bellman optimality on the critic as linear-program constraints instead of regression: no target network, a single critic, and K-step dataset returns as exact lower bounds.</div>
   
-  
+  <section class="psec"><h2>Problem</h2>
+<p>Offline critics are trained by regressing onto bootstrapped targets of their own estimate. That regression needs target networks with EMA updates (and usually critic ensembles) to stay stable.</p>
+<p>Multi-step targets would propagate value faster, but their intermediate actions come from the behavior policy, so they are biased unless corrected or the critic is chunked over action sequences.</p>
+</section>
+<section class="psec"><h2>Key idea</h2>
+<p><b>LBLP</b> lifts the LP form of Bellman optimality to the pair (<i>Q</i>, <i>V</i>): minimize <i>Q</i> + <i>V</i> subject to inequalities that touch only dataset pairs. Its unique minimizer is the in-sample optimal (<i>Q</i>, <i>V</i>).</p>
+<ul><li><i>Q</i>(<i>s</i>,<i>a</i>) ≥ <i>r</i> + γ<i>V</i>(<i>s′</i>) and <i>V</i>(<i>s</i>) ≥ <i>Q</i>(<i>s</i>,<i>a</i>): no next action, no max over unseen actions.</li><li><i>Q</i>, <i>V</i> ≥ <i>K</i>-step dataset return: implied by the one-step constraints, so the solution is unchanged for any rollout policy and horizon.</li><li><b>ALBUM</b> relaxes the constraints into hinge penalties on neural <i>Q</i><sub>θ</sub>, <i>V</i><sub>ϕ</sub>; no squared regression, so no target network or ensemble.</li></ul>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/sandwich.png" alt="LBLP solution lies between best dataset return and optimal value on a gridworld" loading="lazy"></div><figcaption>Under deterministic dynamics the LBLP solution <i>Q</i><sup>*</sup><sub>D</sub> (orange) is sandwiched between the best dataset return <i>G</i><sub>D</sub> and the true <i>Q</i><sup>*</sup>, with no conservatism coefficient. (Fig. 1 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/kstep_acceleration.png" alt="K-step constraints accelerate convergence on a tabular gridworld" loading="lazy"></div><figcaption>Adding <i>K</i>-step constraints never slows convergence and speeds it up by up to 8.9× (idealized iteration) and 48.6× (gradient descent on the relaxed LBLP) at K = 40. (Fig. 4 of the paper)</figcaption></figure>
+</section>
+<section class="psec"><h2>Results</h2>
+<h3>Main benchmark</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/ogbench_main.png" alt="OGBench success rates for IQL, ReBRAC, FQL and ALBUM over ten task categories" loading="lazy"></div><figcaption>OGBench, 10 state-based categories: a Gaussian-policy ALBUM averages 43.4, on par with flow-based FQL (43.6) and +12.4 over ReBRAC, and is best on the four long-horizon categories marked. (Table 1 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/pareto.png" alt="Average success versus GFLOP per step" loading="lazy"></div><figcaption>ALBUM sits on the success-vs-compute Pareto frontier; vs. FQL it uses 50% fewer parameters, 39% less peak memory and 44% less time per step. (Fig. 6 of the paper)</figcaption></figure>
+<h3>Does it fix the problem?</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/no_target_ablation.png" alt="Success with and without ensembles and target networks for ALBUM, FQL and ReBRAC" loading="lazy"></div><figcaption>No target network needed: ALBUM runs with a single critic and no target net, while FQL and ReBRAC drop by up to 49.5 and 95.8 points when stripped the same way. (Table 2 of the paper)</figcaption></figure>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/kstep_ablation.png" alt="Success with and without the K-step constraint" loading="lazy"></div><figcaption>Long-horizon propagation comes from the K-step constraint: without it, even the best-tuned one-step penalties reach at most 4.2% success. (Table 11 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-offline-rl/value_maps.png" alt="Value maps on antmaze-large over training with and without the K-step term" loading="lazy"></div><figcaption>Learned <i>V</i> on antmaze-large: with the K-step term (top) value spreads from the goal across the maze; without it (bottom) it stays nearly uniform. (Fig. 10 of the paper)</figcaption></figure>
+</section>
   <h2>Topics</h2><p><span class="badge">Offline RL</span> <span class="badge">Linear programming</span> </p>
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>@article{yang2026lifted,

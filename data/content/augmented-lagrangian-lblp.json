@@ -1,0 +1,48 @@
+{
+  "tldr": "Solving the lifted Bellman LP with learned Lagrange multipliers instead of fixed hinge weights gives a single-critic, target-free offline RL method that scales to long horizons and large batches.",
+  "sections": [
+    {
+      "title": "Problem",
+      "blocks": [
+        {"type": "p", "html": "Lifted Bellman Linear Programming (LBLP) characterizes in-sample optimal <i>Q</i>, <i>V</i> as a linear program over dataset transitions: no bootstrapped regression target, no target network. Its neural solver ALBUM relaxes the constraints into hinge penalties with fixed coefficients."},
+        {"type": "p", "html": "Those coefficients must exceed problem-dependent dual thresholds that are unknown in advance. A hinge also pushes every violated row equally, so a few large violations, e.g. K-step rows at the goal, stay unresolved."}
+      ]
+    },
+    {
+      "title": "Key idea",
+      "blocks": [
+        {"type": "p", "html": "Solve the same LP with the <b>method of multipliers</b> (augmented Lagrangian). Each constraint family gets a multiplier µ learned by dual ascent, µ ← [µ + ρ<i>y</i>]<sub>+</sub>, and one penalty ρ is the only coefficient."},
+        {"type": "figure", "src": "assets/img/projects/augmented-lagrangian-lblp/row_weight.png", "alt": "Gradient weight per row versus violation: hinge is a constant step, augmented Lagrangian grows linearly", "caption": "A violated row's gradient weight grows with its violation, [µ + ρ<i>y</i>]<sub>+</sub>, instead of a fixed λ. (Illustration of Eqs. 2–4 of the paper, µ = 1, λ = 2.5)", "size": "narrow"},
+        {"type": "bullets", "items": [
+          "Convex case: fixed points are the KKT pairs of LBLP for every ρ &gt; 0.",
+          "The critic never queries the policy, so Gaussian, flow and best-of-<i>N</i> actors share one critic.",
+          "Gaussian actor: DDPG+BC with the Q-term normalized by |<i>Q</i> − <i>V</i>| (advantage), not |<i>Q</i>|."
+        ]}
+      ]
+    },
+    {
+      "title": "Results",
+      "blocks": [
+        {"type": "h3", "text": "Main benchmark"},
+        {"type": "figure", "src": "assets/img/projects/augmented-lagrangian-lblp/main_avg.png", "alt": "Average success on 50 OGBench tasks grouped by policy type", "caption": "Average success on the 50 state-based OGBench tasks with a single Q, V and no target network; one critic serves all three actors. (Table 1 of the paper)"},
+        {"type": "table", "caption": "Long-horizon navigation with K = 50, γ = 0.999 (five-task success %, 8 seeds; LQL uses 2M steps incl. ≥1M online). (Table 2 and Sec. 5.2.1 of the paper)", "columns": ["Environment", "ALBUM (batch 256)", "AL-LBLP (batch 256)", "AL-LBLP (batch 4096)", "LQL"], "rows": [
+          ["antmaze-giant", "29.5", "64.6", "<b>79.8</b>", "65.4"],
+          ["humanoidmaze-giant", "1.2", "71.0", "<b>81.5</b>", "75.7"]
+        ], "note": "higher is better; AL-LBLP uses 1M offline steps only"},
+        {"type": "figure", "src": "assets/img/projects/augmented-lagrangian-lblp/batch_size.png", "alt": "Success versus batch size: AL-LBLP stays high while FQL and FAC fall to zero", "caption": "Only the batch size grows: TD-based FQL and FAC collapse to ~0, AL-LBLP holds or improves up to 8192. (Table 9 of the paper)"},
+        {"type": "h3", "text": "Does it fix the problem?"},
+        {"type": "figure", "src": "assets/img/projects/augmented-lagrangian-lblp/goal_violation.png", "alt": "K-step violation on goal-reaching windows: ALBUM hundreds, AL-LBLP near zero", "caption": "On windows that reach the goal, ALBUM leaves K-step violations in the hundreds; AL-LBLP keeps them tight. (Table 4 of the paper)", "size": "narrow"},
+        {"type": "figure", "src": "assets/img/projects/augmented-lagrangian-lblp/fig3.jpg", "alt": "Learned value maps on the giant mazes for ALBUM and AL-LBLP", "caption": "As a result, ALBUM's value stays at the floor over the whole maze, while AL-LBLP propagates value from the goal, farther with K = 50. (Fig. 3 of the paper)"},
+        {"type": "table", "caption": "From AL-LBLP to ALBUM, one component at a time (10 default tasks, 3 seeds). (Table 5 of the paper)", "columns": ["Variant", "1M", "3M", "K-step violation"], "rows": [
+          ["AL-LBLP (ρ = 1)", "<b>47.6</b>", "<b>58.0</b>", "<b>0.71</b>"],
+          ["− |A| normalization", "46.3", "51.7", "<b>0.71</b>"],
+          ["− learned multipliers", "42.1", "45.3", "0.98"],
+          ["− quadratic term (hinge)", "30.0", "26.7", "5.50"],
+          ["ALBUM", "43.0", "44.9", "5.17"]
+        ], "highlight_rows": [0], "note": "success %; violation = E[y | y &gt; 0] of K-step rows"},
+        {"type": "figure", "src": "assets/img/projects/augmented-lagrangian-lblp/fig1ab.png", "alt": "Offline-to-online curves and training to 3M steps for different penalty values", "caption": "(a) All three actors improve online on the same critic. (b) ρ trades early speed (0.1) against long-run stability (0.5, 1). (Fig. 1 of the paper)"},
+        {"type": "callout", "html": "Learned multipliers keep the goal-side K-step constraints tight, which is what carries value across 4000-step mazes."}
+      ]
+    }
+  ]
+}

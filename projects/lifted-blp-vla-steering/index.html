@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies | Jongchan Park</title>
-<meta name="description" content="Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies — Preprint, 2026. Jongchan Park.">
+<meta name="description" content="A critic from a linear program over action chunks, plus outlier-aware best-of-N selection, steers frozen VLAs: π0.5 goes from 49.7% to 59.2% on RoboCasa365, and a two-VLA ensemble reaches 75.8%.">
 <link rel="canonical" href="https://daisophila.github.io/projects/lifted-blp-vla-steering/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies | Jongchan Park">
-<meta property="og:description" content="Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies — Preprint, 2026. Jongchan Park.">
+<meta property="og:description" content="A critic from a linear program over action chunks, plus outlier-aware best-of-N selection, steers frozen VLAs: π0.5 goes from 49.7% to 59.2% on RoboCasa365, and a two-VLA ensemble reaches 75.8%.">
 <meta property="og:url" content="https://daisophila.github.io/projects/lifted-blp-vla-steering/">
 <meta property="og:image" content="https://daisophila.github.io/assets/img/paper-thumbnail/CAL-LBLP.png">
 <meta name="twitter:card" content="summary">
@@ -34,8 +34,29 @@
 </div>
 <div class="media"><img src="../../assets/img/paper-thumbnail/CAL-LBLP.png" alt="Teaser figure for Lifted Bellman Linear Programming over Action Chunks for Steering VLA Policies" loading="lazy"></div>
 <div class="proj-body">
+  <div class="callout"><b>TL;DR</b>A critic from a linear program over action chunks, plus outlier-aware best-of-N selection, steers frozen VLAs: π0.5 goes from 49.7% to 59.2% on RoboCasa365, and a two-VLA ensemble reaches 75.8%.</div>
   
-  
+  <section class="psec"><h2>Problem</h2>
+<p>A frozen VLA can be steered at test time by a critic that ranks its sampled action chunks. Existing critics use TD learning, which needs target networks and Q ensembles to stay stable.</p>
+<p>Sampled chunks almost never match a chunk in the data, so the critic overestimates them, and the argmax tends to pick those errors.</p>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/problem_argmax.png" alt="Bar chart: a TD chunk critic with argmax selection does not beat π0.5 alone" loading="lazy"></div><figcaption>With argmax selection, a TD chunk critic (DEAS) never beats π0.5 alone (49.7%), whatever the architecture. (Table XI of the paper)</figcaption></figure>
+</section>
+<section class="psec"><h2>Key idea</h2>
+<ul><li><b>LP instead of TD.</b> Bellman optimality written as linear inequalities on h-step chunks in the data (macro LBLP). Its unique solution is the optimal Q and V over those chunks.</li><li><b>CAL-LBLP.</b> Solved with the method of multipliers: one Q and one V on a shared VLM backbone. No target network, no ensemble, never queries a policy.</li><li><b>Fence selection.</b> Drop candidates above the upper Tukey fence P<sub>75</sub> + k(P<sub>75</sub> − P<sub>25</sub>), then take the max.</li><li><b>Policy ensemble.</b> The critic is not tied to a policy, so it ranks pooled chunks from π0.5 and GR00T N1.5 together.</li></ul>
+<figure class="fig narrow"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/macro_lblp.png" alt="Macro LBLP definition: minimize weighted Q and V subject to one-step, epigraph and K-step inequality constraints" loading="lazy"></div><figcaption>The macro LBLP: every constraint uses only chunks in the data. (Definition 1 of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/fence_selection.png" alt="Fence selection: candidate values above the Tukey fence are removed before taking the maximum" loading="lazy"></div><figcaption>Fence selection discards outlying, overestimated values (including the argmax) and executes the best remaining chunk. (Fig. 1b of the paper)</figcaption></figure>
+</section>
+<section class="psec"><h2>Results</h2>
+<h3>Main benchmark</h3>
+<p>18 Atomic-Seen tasks of RoboCasa365, 360 scenes, best-of-16. One critic, trained once on π0.5 rollouts (failures included).</p>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/main_results.png" alt="Grouped bar chart of success rates for π0.5, GR00T N1.5 and their ensemble with no critic, DEAS and CAL-LBLP" loading="lazy"></div><figcaption>CAL-LBLP lifts π0.5 by 9.5 points (DEAS: +1.1) and brings the policy ensemble to 75.8%, close to the per-task oracle of 76.1%. (Table I of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/per_task.png" alt="Per-task success rates; ensemble bars split by share of π0.5 vs GR00T chunks selected" loading="lazy"></div><figcaption>Per task, the ensemble bar is split by which policy's chunks the critic picked (46% π0.5, 54% GR00T overall). (Fig. 2 of the paper)</figcaption></figure>
+<h3>Does it fix the problem?</h3>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/fence_vs_argmax.png" alt="Bar chart comparing argmax and fence selection for DEAS and CAL-LBLP" loading="lazy"></div><figcaption>Fence selection beats the argmax for both critics in every setting; for CAL-LBLP on π0.5 it is 51.9% → 59.2%. (Table XI of the paper)</figcaption></figure>
+<figure class="tbl"><div class="tscroll"><table><thead><tr><th>Critic</th><th>Architecture</th><th>π0.5</th><th>GR00T</th><th>Ensemble</th></tr></thead><tbody><tr><td>DEAS (1)</td><td>original</td><td>36.9</td><td>72.2</td><td>50.8</td></tr><tr><td>DEAS (2)</td><td>original</td><td>42.5</td><td>73.3</td><td>60.0</td></tr><tr><td>DEAS (3)</td><td>ours</td><td>50.8</td><td>73.6</td><td>68.1</td></tr><tr class=hl><td>CAL-LBLP (ours)</td><td>ours</td><td><b>59.2</b></td><td><b>73.9</b></td><td><b>75.8</b></td></tr></tbody></table></div><div class="tnote">All rows use fence selection. DEAS (1): paper setting; (2): our sample budget; (3): our architecture.</div><figcaption>Same architecture, data and selection: only the learning algorithm changes. Success rate (%). (Table II of the paper)</figcaption></figure>
+<figure class="fig"><div class="fig-img"><img src="../../assets/img/projects/lifted-blp-vla-steering/time_to_success.png" alt="Cumulative success over normalized task time for π0.5, GR00T N1.5 and the policy ensemble" loading="lazy"></div><figcaption>Tasks also finish sooner: by half the time limit, π0.5 with CAL-LBLP solves 40.6% of scenes vs 33.1% with DEAS and 26.1% alone. (Fig. 3a of the paper)</figcaption></figure>
+<div class="callout inline">On the same backbone and data, the LP critic gains +9.5 points on π0.5, where the TD critic gains +1.1. It needs no target network and no ensemble.</div>
+</section>
   <h2>Topics</h2><p><span class="badge">VLA</span> <span class="badge">Critics</span> <span class="badge">Action chunks</span> </p>
   <h2>BibTeX</h2>
   <div class="bib"><button type="button">Copy</button><pre>@article{park2026lifted,
